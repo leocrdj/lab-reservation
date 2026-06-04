@@ -54,8 +54,8 @@
                 <polyline points="16 10 10 16 8 14" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <h3>审核管理</h3>
-            <p>管理员在线审核预约申请，高效管理实验室资源分配</p>
+            <h3>个人中心</h3>
+            <p>查看预约记录，包括已预约、待审核和已取消的预约</p>
           </el-card>
         </el-col>
       </el-row>
