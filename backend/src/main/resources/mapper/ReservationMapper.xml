@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lab.reservation.mapper.ReservationMapper">
+
+    <resultMap id="reservationResultMap" type="Reservation">
+        <id property="id" column="r_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="labId" column="lab_id"/>
+        <result property="reserveDate" column="reserve_date"/>
+        <result property="timeSlot" column="time_slot"/>
+        <result property="purpose" column="purpose"/>
+        <result property="status" column="r_status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="createTime" column="r_create_time"/>
+        <result property="updateTime" column="r_update_time"/>
+        <result property="username" column="username"/>
+        <result property="realName" column="real_name"/>
+        <result property="labName" column="lab_name"/>
+        <result property="labLocation" column="lab_location"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="reservationResultMap">
+        SELECT r.id as r_id, r.user_id, r.lab_id, r.reserve_date, r.time_slot,
+               r.purpose, r.status as r_status, r.reject_reason,
+               r.create_time as r_create_time, r.update_time as r_update_time,
+               u.username, u.real_name, l.name as lab_name, l.location as lab_location
+        FROM reservation r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN lab l ON r.lab_id = l.id
+        WHERE r.user_id = #{userId}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="findAll" resultMap="reservationResultMap">
+        SELECT r.id as r_id, r.user_id, r.lab_id, r.reserve_date, r.time_slot,
+               r.purpose, r.status as r_status, r.reject_reason,
+               r.create_time as r_create_time, r.update_time as r_update_time,
+               u.username, u.real_name, l.name as lab_name, l.location as lab_location
+        FROM reservation r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN lab l ON r.lab_id = l.id
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="reservationResultMap">
+        SELECT r.id as r_id, r.user_id, r.lab_id, r.reserve_date, r.time_slot,
+               r.purpose, r.status as r_status, r.reject_reason,
+               r.create_time as r_create_time, r.update_time as r_update_time,
+               u.username, u.real_name, l.name as lab_name, l.location as lab_location
+        FROM reservation r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN lab l ON r.lab_id = l.id
+        WHERE r.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO reservation (user_id, lab_id, reserve_date, time_slot, purpose, status)
+        VALUES (#{userId}, #{labId}, #{reserveDate}, #{timeSlot}, #{purpose}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE reservation
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="countConflict" resultType="int">
+        SELECT COUNT(*) FROM reservation
+        WHERE lab_id = #{labId}
+          AND reserve_date = #{reserveDate}
+          AND time_slot = #{timeSlot}
+          AND status IN (0, 1)
+    </select>
+
+</mapper>

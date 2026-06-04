@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lab.reservation.mapper.LabMapper">
+
+    <select id="findAll" resultType="Lab">
+        SELECT id, name, location, capacity, equipment, description, status, create_time, update_time
+        FROM lab
+        ORDER BY id DESC
+    </select>
+
+    <select id="findById" resultType="Lab">
+        SELECT id, name, location, capacity, equipment, description, status, create_time, update_time
+        FROM lab
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO lab (name, location, capacity, equipment, description, status)
+        VALUES (#{name}, #{location}, #{capacity}, #{equipment}, #{description}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE lab
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="equipment != null">equipment = #{equipment},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM lab WHERE id = #{id}
+    </delete>
+
+</mapper>
