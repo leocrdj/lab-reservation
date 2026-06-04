@@ -19,7 +19,7 @@
       <h2 class="section-title">快捷操作</h2>
       <el-row :gutter="24">
         <el-col :span="8">
-          <el-card shadow="hover" class="feature-card">
+          <el-card shadow="hover" class="feature-card" @click="$router.push('/labs')">
             <div class="feature-icon lab-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="#409eff" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="2" stroke-linejoin="round"/>
@@ -33,7 +33,7 @@
           </el-card>
         </el-col>
         <el-col :span="8">
-          <el-card shadow="hover" class="feature-card">
+          <el-card shadow="hover" class="feature-card" @click="handleReserveClick">
             <div class="feature-icon calendar-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="#67c23a" stroke-width="2">
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
@@ -47,7 +47,7 @@
           </el-card>
         </el-col>
         <el-col :span="8">
-          <el-card shadow="hover" class="feature-card">
+          <el-card shadow="hover" class="feature-card" @click="handleProfileClick">
             <div class="feature-icon check-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="#e6a23c" stroke-width="2">
                 <circle cx="12" cy="12" r="10"/>
@@ -84,11 +84,33 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { getLabList } from '../api/lab'
 import { useUserStore } from '../stores/user'
 
+const router = useRouter()
+
 const userStore = useUserStore()
 const labs = ref([])
+
+const handleReserveClick = () => {
+  if (!userStore.isLoggedIn()) {
+    ElMessage.warning('请先登录后再进行预约')
+    router.push('/login')
+    return
+  }
+  router.push('/labs')
+}
+
+const handleProfileClick = () => {
+  if (!userStore.isLoggedIn()) {
+    ElMessage.warning('请先登录后查看个人中心')
+    router.push('/login')
+    return
+  }
+  router.push('/profile')
+}
 
 onMounted(async () => {
   try {
@@ -164,7 +186,7 @@ onMounted(async () => {
 .feature-card {
   text-align: center;
   padding: 24px 20px;
-  cursor: default;
+  cursor: pointer;
   transition: transform 0.3s;
   height: 240px;  /* 固定高度确保卡片大小一致 */
   border-radius: 16px;  /* 增加圆角 */
