@@ -4,6 +4,22 @@
       <div class="hero-content">
         <h1>实验室预约系统</h1>
         <p class="hero-desc">减少排队等待，透明可查，科学管理实验资源</p>
+        <div class="hero-search">
+          <el-input
+            v-model="searchKeyword"
+            placeholder="搜索实验室名称、位置、设备..."
+            size="large"
+            class="search-input"
+            @keyup.enter="handleSearch"
+          >
+            <template #prefix>
+              <el-icon><Search /></el-icon>
+            </template>
+            <template #append>
+              <el-button @click="handleSearch">搜索</el-button>
+            </template>
+          </el-input>
+        </div>
         <div class="hero-actions">
           <el-button type="primary" size="large" @click="$router.push('/labs')">
             浏览实验室
@@ -86,6 +102,7 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import { Search } from '@element-plus/icons-vue'
 import { getLabList } from '../api/lab'
 import { useUserStore } from '../stores/user'
 
@@ -93,6 +110,16 @@ const router = useRouter()
 
 const userStore = useUserStore()
 const labs = ref([])
+const searchKeyword = ref('')
+
+const handleSearch = () => {
+  const keyword = searchKeyword.value.trim()
+  if (!keyword) {
+    ElMessage.warning('请输入搜索关键词')
+    return
+  }
+  router.push({ path: '/labs', query: { keyword } })
+}
 
 const handleReserveClick = () => {
   if (!userStore.isLoggedIn()) {
@@ -163,8 +190,44 @@ onMounted(async () => {
 .hero-desc {
   font-size: 18px;
   opacity: 0.9;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   max-width: 500px;
+}
+
+.hero-search {
+  margin-bottom: 24px;
+  max-width: 520px;
+}
+
+.hero-search :deep(.search-input) {
+  --el-input-bg-color: rgba(255, 255, 255, 0.95);
+  --el-input-border-color: transparent;
+  --el-input-hover-border-color: #409eff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.hero-search :deep(.el-input__wrapper) {
+  border-radius: 12px 0 0 12px;
+  padding: 4px 16px;
+}
+
+.hero-search :deep(.el-input-group__append) {
+  background: #409eff;
+  color: #fff;
+  border: none;
+  border-radius: 0 12px 12px 0;
+  padding: 0 20px;
+}
+
+.hero-search :deep(.el-input-group__append .el-button) {
+  color: #fff;
+  font-weight: 500;
+}
+
+.hero-search :deep(.el-input-group__append:hover) {
+  background: #66b1ff;
 }
 
 .hero-actions {
