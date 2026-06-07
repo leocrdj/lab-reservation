@@ -65,10 +65,23 @@ CREATE TABLE IF NOT EXISTS `notice` (
     `content` TEXT NOT NULL COMMENT '公告内容',
     `type` VARCHAR(20) NOT NULL DEFAULT 'notice' COMMENT '类型：important-重要，notice-通知，info-信息，warning-提醒',
     `user_id` BIGINT NOT NULL COMMENT '发布者ID',
+    `likes` INT NOT NULL DEFAULT 0 COMMENT '点赞数',
     `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
     PRIMARY KEY (`id`),
     KEY `idx_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告表';
+
+-- 公告评论表
+CREATE TABLE IF NOT EXISTS `notice_comment` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '评论ID',
+    `notice_id` BIGINT NOT NULL COMMENT '公告ID',
+    `user_id` BIGINT NOT NULL COMMENT '用户ID',
+    `content` VARCHAR(500) NOT NULL COMMENT '评论内容',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_notice_id` (`notice_id`),
+    KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告评论表';
 
 -- 插入示例公告数据
 INSERT INTO `notice` (`title`, `content`, `type`, `user_id`) VALUES

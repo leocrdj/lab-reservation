@@ -10,6 +10,10 @@ public interface NoticeMapper {
 
     List<Notice> findAll();
 
+    Notice findById(@Param("id") Long id);
+
+    int incrementLikes(@Param("id") Long id);
+
     int insert(Notice notice);
 
     int deleteById(@Param("id") Long id);

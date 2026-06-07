@@ -11,5 +11,6 @@ public class Notice {
     private String type;
     private Long userId;
     private String username;
+    private Integer likes;
     private LocalDateTime createTime;
 }

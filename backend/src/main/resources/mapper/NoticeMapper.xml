@@ -4,11 +4,22 @@
 <mapper namespace="com.lab.reservation.mapper.NoticeMapper">
 
     <select id="findAll" resultType="Notice">
-        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.create_time
+        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time
         FROM notice n
         LEFT JOIN user u ON n.user_id = u.id
         ORDER BY n.create_time DESC
     </select>
+
+    <select id="findById" resultType="Notice">
+        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time
+        FROM notice n
+        LEFT JOIN user u ON n.user_id = u.id
+        WHERE n.id = #{id}
+    </select>
+
+    <update id="incrementLikes">
+        UPDATE notice SET likes = likes + 1 WHERE id = #{id}
+    </update>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO notice (title, content, type, user_id)

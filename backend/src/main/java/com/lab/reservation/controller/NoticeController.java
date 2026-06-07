@@ -2,6 +2,7 @@ package com.lab.reservation.controller;
 
 import com.lab.reservation.common.Result;
 import com.lab.reservation.entity.Notice;
+import com.lab.reservation.entity.NoticeComment;
 import com.lab.reservation.service.NoticeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,11 @@ public class NoticeController {
         return Result.success(noticeService.findAll());
     }
 
+    @GetMapping("/detail/{id}")
+    public Result<Notice> detail(@PathVariable Long id) {
+        return Result.success(noticeService.findById(id));
+    }
+
     @PostMapping("/add")
     public Result<Void> add(@RequestBody Notice notice) {
         noticeService.addNotice(notice);
@@ -29,6 +35,29 @@ public class NoticeController {
     @DeleteMapping("/delete/{id}")
     public Result<Void> delete(@PathVariable Long id) {
         noticeService.deleteNotice(id);
+        return Result.success();
+    }
+
+    @PostMapping("/like/{id}")
+    public Result<Void> like(@PathVariable Long id) {
+        noticeService.likeNotice(id);
+        return Result.success();
+    }
+
+    @GetMapping("/comment/{noticeId}")
+    public Result<List<NoticeComment>> comments(@PathVariable Long noticeId) {
+        return Result.success(noticeService.getComments(noticeId));
+    }
+
+    @PostMapping("/comment")
+    public Result<Void> addComment(@RequestBody NoticeComment comment) {
+        noticeService.addComment(comment);
+        return Result.success();
+    }
+
+    @DeleteMapping("/comment/{id}")
+    public Result<Void> deleteComment(@PathVariable Long id) {
+        noticeService.deleteComment(id);
         return Result.success();
     }
 }
