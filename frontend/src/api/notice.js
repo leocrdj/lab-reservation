@@ -8,7 +8,9 @@ export const addNotice = (data) => request.post('/notice/add', data)
 
 export const deleteNotice = (id) => request.delete(`/notice/delete/${id}`)
 
-export const likeNotice = (id) => request.post(`/notice/like/${id}`)
+export const likeNotice = (id, userId) => request.post(`/notice/like/${id}?userId=${userId}`)
+
+export const getLikeStatus = (noticeId, userId) => request.get(`/notice/like/status?noticeId=${noticeId}&userId=${userId}`)
 
 export const getComments = (noticeId) => request.get(`/notice/comment/${noticeId}`)
 

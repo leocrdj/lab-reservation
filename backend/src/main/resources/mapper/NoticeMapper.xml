@@ -21,6 +21,10 @@
         UPDATE notice SET likes = likes + 1 WHERE id = #{id}
     </update>
 
+    <update id="decrementLikes">
+        UPDATE notice SET likes = GREATEST(likes - 1, 0) WHERE id = #{id}
+    </update>
+
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO notice (title, content, type, user_id)
         VALUES (#{title}, #{content}, #{type}, #{userId})

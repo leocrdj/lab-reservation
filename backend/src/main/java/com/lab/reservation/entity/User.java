@@ -9,6 +9,7 @@ public class User {
     private String username;
     private String password;
     private String realName;
+    private String avatar;
     private String role;
     private LocalDateTime createTime;
 }

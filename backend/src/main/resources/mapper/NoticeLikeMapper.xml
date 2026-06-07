@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lab.reservation.mapper.NoticeLikeMapper">
+
+    <select id="findByNoticeIdAndUserId" resultType="NoticeLike">
+        SELECT id, notice_id, user_id, create_time
+        FROM notice_like
+        WHERE notice_id = #{noticeId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice_like (notice_id, user_id)
+        VALUES (#{noticeId}, #{userId})
+    </insert>
+
+    <delete id="deleteByNoticeIdAndUserId">
+        DELETE FROM notice_like WHERE notice_id = #{noticeId} AND user_id = #{userId}
+    </delete>
+
+</mapper>

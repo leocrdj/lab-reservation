@@ -14,6 +14,8 @@ public interface NoticeMapper {
 
     int incrementLikes(@Param("id") Long id);
 
+    int decrementLikes(@Param("id") Long id);
+
     int insert(Notice notice);
 
     int deleteById(@Param("id") Long id);

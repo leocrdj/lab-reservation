@@ -58,6 +58,18 @@ public class UserService {
         return userMapper.findByUsername(username);
     }
 
+    public User getUserById(Long id) {
+        return userMapper.findById(id);
+    }
+
+    public void updateUserInfo(Long userId, String realName, String avatar) {
+        User user = new User();
+        user.setId(userId);
+        user.setRealName(realName);
+        user.setAvatar(avatar);
+        userMapper.updateUserInfo(user);
+    }
+
     // SHA-256加密
     private String encryptPassword(String password) {
         try {

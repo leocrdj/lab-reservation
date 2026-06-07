@@ -39,9 +39,14 @@ public class NoticeController {
     }
 
     @PostMapping("/like/{id}")
-    public Result<Void> like(@PathVariable Long id) {
-        noticeService.likeNotice(id);
-        return Result.success();
+    public Result<Boolean> like(@PathVariable Long id, @RequestParam Long userId) {
+        boolean liked = noticeService.toggleLike(id, userId);
+        return Result.success(liked);
+    }
+
+    @GetMapping("/like/status")
+    public Result<Boolean> likeStatus(@RequestParam Long noticeId, @RequestParam Long userId) {
+        return Result.success(noticeService.isLiked(noticeId, userId));
     }
 
     @GetMapping("/comment/{noticeId}")

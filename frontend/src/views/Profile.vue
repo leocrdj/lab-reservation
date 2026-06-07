@@ -7,16 +7,43 @@
 
     <el-card class="user-info-card">
       <div class="user-info">
-        <div class="avatar">{{ (userStore.userInfo.realName || userStore.userInfo.username || '?')[0] }}</div>
+        <div class="avatar-wrapper">
+          <img v-if="userStore.userInfo.avatar" :src="avatarUrl" class="avatar-img" />
+          <div v-else class="avatar">{{ (userStore.userInfo.realName || userStore.userInfo.username || '?')[0] }}</div>
+          <div class="avatar-upload" @click="triggerUpload">
+            <el-icon><Camera /></el-icon>
+          </div>
+          <input ref="fileInput" type="file" accept="image/*" style="display: none;" @change="handleAvatarChange" />
+        </div>
         <div class="info">
           <h3>{{ userStore.userInfo.realName || userStore.userInfo.username }}</h3>
           <p>用户名：{{ userStore.userInfo.username }}</p>
           <el-tag :type="userStore.isAdmin() ? 'danger' : 'primary'" size="small">
             {{ userStore.isAdmin() ? '管理员' : '学生' }}
           </el-tag>
+          <el-button type="primary" size="small" style="margin-left: 12px;" @click="showEditDialog">编辑资料</el-button>
         </div>
       </div>
     </el-card>
+
+    <!-- 编辑资料对话框 -->
+    <el-dialog v-model="editVisible" title="编辑个人资料" width="450px">
+      <el-form :model="editForm" label-width="80px">
+        <el-form-item label="用户名">
+          <el-input :value="userStore.userInfo.username" disabled />
+        </el-form-item>
+        <el-form-item label="真实姓名">
+          <el-input v-model="editForm.realName" placeholder="请输入真实姓名" />
+        </el-form-item>
+        <el-form-item label="角色">
+          <el-input :value="userStore.isAdmin() ? '管理员' : '学生'" disabled />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="editVisible = false">取消</el-button>
+        <el-button type="primary" @click="handleUpdateInfo" :loading="updateLoading">保存</el-button>
+      </template>
+    </el-dialog>
 
     <el-card style="margin-top: 20px;">
       <template #header>
@@ -56,13 +83,80 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { getMyReservations, cancelReservation } from '../api/reservation'
+import { updateUserInfo, uploadAvatar } from '../api/user'
 import { useUserStore } from '../stores/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Camera } from '@element-plus/icons-vue'
 
 const userStore = useUserStore()
 const reservations = ref([])
+const editVisible = ref(false)
+const updateLoading = ref(false)
+const fileInput = ref(null)
+
+const editForm = ref({
+  realName: ''
+})
+
+const avatarUrl = computed(() => {
+  const avatar = userStore.userInfo.avatar
+  if (!avatar) return ''
+  // 如果已经是完整URL则直接返回，否则拼接后端地址
+  if (avatar.startsWith('http')) return avatar
+  return 'http://localhost:8088' + avatar
+})
+
+const showEditDialog = () => {
+  editForm.value.realName = userStore.userInfo.realName || ''
+  editVisible.value = true
+}
+
+const handleUpdateInfo = async () => {
+  updateLoading.value = true
+  try {
+    const res = await updateUserInfo({
+      realName: editForm.value.realName,
+      avatar: userStore.userInfo.avatar || ''
+    })
+    // 更新本地存储
+    userStore.userInfo.realName = res.data.realName
+    userStore.userInfo.avatar = res.data.avatar
+    localStorage.setItem('userInfo', JSON.stringify(userStore.userInfo))
+    ElMessage.success('修改成功')
+    editVisible.value = false
+  } catch (e) {}
+  finally {
+    updateLoading.value = false
+  }
+}
+
+const triggerUpload = () => {
+  fileInput.value.click()
+}
+
+const handleAvatarChange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.warning('图片大小不能超过5MB')
+    return
+  }
+  const formData = new FormData()
+  formData.append('file', file)
+  try {
+    const res = await uploadAvatar(formData)
+    // 更新本地存储
+    userStore.userInfo.avatar = res.data.url
+    localStorage.setItem('userInfo', JSON.stringify(userStore.userInfo))
+    ElMessage.success('头像上传成功')
+  } catch (e) {}
+  finally {
+    // 清空input，允许重复选择同一文件
+    e.target.value = ''
+  }
+}
 
 const statusText = (status) => {
   const map = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已取消' }
@@ -78,9 +172,7 @@ const loadReservations = async () => {
   try {
     const res = await getMyReservations()
     reservations.value = res.data
-  } catch (e) {
-    // 静默处理
-  }
+  } catch (e) {}
 }
 
 const handleCancel = async (id) => {
@@ -93,9 +185,7 @@ const handleCancel = async (id) => {
     await cancelReservation(id)
     ElMessage.success('取消成功')
     loadReservations()
-  } catch (e) {
-    // 用户取消或请求失败
-  }
+  } catch (e) {}
 }
 
 onMounted(() => {
@@ -129,6 +219,20 @@ onMounted(() => {
   gap: 20px;
 }
 
+.avatar-wrapper {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.avatar-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .avatar {
   width: 64px;
   height: 64px;
@@ -139,7 +243,27 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+}
+
+.avatar-upload {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #409eff;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+  font-size: 12px;
+}
+
+.avatar-upload:hover {
+  transform: scale(1.1);
 }
 
 .info h3 {

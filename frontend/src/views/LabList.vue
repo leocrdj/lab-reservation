@@ -4,8 +4,25 @@
       <h2>实验室列表</h2>
       <p>浏览所有可用实验室，点击查看详情并进行预约</p>
     </div>
+    <div class="search-bar">
+      <el-input
+        v-model="searchKeyword"
+        placeholder="搜索实验室名称、位置、设备..."
+        clearable
+        size="large"
+        @keyup.enter="handleSearch"
+        @clear="handleSearch"
+      >
+        <template #prefix>
+          <el-icon><Search /></el-icon>
+        </template>
+        <template #append>
+          <el-button @click="handleSearch">搜索</el-button>
+        </template>
+      </el-input>
+    </div>
     <el-row :gutter="20">
-      <el-col :span="8" v-for="lab in labs" :key="lab.id">
+      <el-col :span="8" v-for="lab in filteredLabs" :key="lab.id">
         <el-card shadow="hover" class="lab-card" @click="$router.push(`/lab/${lab.id}`)">
           <div class="lab-card-top">
             <div class="lab-icon">🔬</div>
@@ -23,23 +40,39 @@
         </el-card>
       </el-col>
     </el-row>
-    <el-empty v-if="labs.length === 0" description="暂无实验室数据" />
+    <el-empty v-if="filteredLabs.length === 0" :description="searchKeyword ? '未找到匹配的实验室' : '暂无实验室数据'" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { Search } from '@element-plus/icons-vue'
 import { getLabList } from '../api/lab'
 
+const route = useRoute()
 const labs = ref([])
+const searchKeyword = ref(route.query.keyword || '')
+
+const filteredLabs = computed(() => {
+  const keyword = searchKeyword.value.trim().toLowerCase()
+  if (!keyword) return labs.value
+  return labs.value.filter(lab =>
+    lab.name?.toLowerCase().includes(keyword) ||
+    lab.location?.toLowerCase().includes(keyword) ||
+    lab.equipment?.toLowerCase().includes(keyword)
+  )
+})
+
+const handleSearch = () => {
+  // 搜索通过 computed 自动触发，此处可扩展
+}
 
 onMounted(async () => {
   try {
     const res = await getLabList()
     labs.value = res.data
-  } catch (e) {
-    // 静默处理
-  }
+  } catch (e) {}
 })
 </script>
 
@@ -57,6 +90,21 @@ onMounted(async () => {
 .page-header p {
   color: #909399;
   font-size: 14px;
+}
+
+.search-bar {
+  max-width: 600px;
+  margin-bottom: 24px;
+}
+
+.search-bar :deep(.el-input-group__append) {
+  background: #409eff;
+  color: #fff;
+  border: none;
+}
+
+.search-bar :deep(.el-input-group__append .el-button) {
+  color: #fff;
 }
 
 .lab-card {

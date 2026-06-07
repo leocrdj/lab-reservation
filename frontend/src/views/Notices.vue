@@ -23,8 +23,8 @@
         <div class="notice-footer">
           <span class="notice-author">{{ notice.username }}</span>
           <div class="notice-actions">
-            <span class="action-item" @click.stop="handleLike(notice)">
-              <svg class="icon-heart" viewBox="0 0 1024 1024" width="16" height="16"><path d="M923 283.6c-13.4-31.1-32.6-58.9-56.9-82.8-24.3-23.8-52.5-42.4-84-55.5-32.5-13.5-66.9-20.3-102.4-20.3-49.3 0-97.4 13.5-139.2 39-10 6.1-19.5 12.8-28.5 20.1-9-7.3-18.5-14-28.5-20.1-41.8-25.5-89.9-39-139.2-39-35.5 0-69.9 6.8-102.4 20.3-31.4 13-59.7 31.7-84 55.5-24.4 23.9-43.5 51.7-56.9 82.8-13.9 32.3-21 66.6-21 101.9 0 33.3 6.8 68 20.3 103.3 11.3 29.5 27.5 60.1 48.2 91 32.8 48.9 77.7 99.9 133.4 151.6 92.7 86.3 184.4 147.5 188.1 150.1l23.8 15.7c9.5 6.3 21.8 6.3 31.3 0l23.8-15.7c3.7-2.6 95.3-63.8 188.1-150.1 55.7-51.7 100.6-102.7 133.4-151.6 20.7-30.9 37-61.5 48.2-91 13.5-35.3 20.3-70 20.3-103.3 0.1-35.3-7-69.6-20.9-101.9z" fill="currentColor"/></svg>
+            <span class="action-item" :class="{ 'is-liked': likedNotices.has(notice.id) }" @click.stop="handleLike(notice)">
+              <svg class="icon-heart" :class="{ 'is-liked': likedNotices.has(notice.id) }" viewBox="0 0 1024 1024" width="16" height="16"><path d="M923 283.6c-13.4-31.1-32.6-58.9-56.9-82.8-24.3-23.8-52.5-42.4-84-55.5-32.5-13.5-66.9-20.3-102.4-20.3-49.3 0-97.4 13.5-139.2 39-10 6.1-19.5 12.8-28.5 20.1-9-7.3-18.5-14-28.5-20.1-41.8-25.5-89.9-39-139.2-39-35.5 0-69.9 6.8-102.4 20.3-31.4 13-59.7 31.7-84 55.5-24.4 23.9-43.5 51.7-56.9 82.8-13.9 32.3-21 66.6-21 101.9 0 33.3 6.8 68 20.3 103.3 11.3 29.5 27.5 60.1 48.2 91 32.8 48.9 77.7 99.9 133.4 151.6 92.7 86.3 184.4 147.5 188.1 150.1l23.8 15.7c9.5 6.3 21.8 6.3 31.3 0l23.8-15.7c3.7-2.6 95.3-63.8 188.1-150.1 55.7-51.7 100.6-102.7 133.4-151.6 20.7-30.9 37-61.5 48.2-91 13.5-35.3 20.3-70 20.3-103.3 0.1-35.3-7-69.6-20.9-101.9z" fill="currentColor"/></svg>
               {{ notice.likes || 0 }}
             </span>
             <span class="action-item" @click.stop="openDetail(notice)">
@@ -48,9 +48,9 @@
       </div>
       <div class="detail-content">{{ currentNotice?.content }}</div>
       <div class="detail-actions">
-        <el-button :type="liked ? 'primary' : 'default'" @click="handleLike(currentNotice)">
-          <el-icon><Star /></el-icon>
-          点赞 {{ currentNotice?.likes || 0 }}
+        <el-button :type="likedNotices.has(currentNotice?.id) ? 'danger' : 'default'" @click="handleLike(currentNotice)">
+          <svg class="icon-heart" :class="{ 'is-liked': likedNotices.has(currentNotice?.id) }" viewBox="0 0 1024 1024" width="14" height="14" style="margin-right: 4px;"><path d="M923 283.6c-13.4-31.1-32.6-58.9-56.9-82.8-24.3-23.8-52.5-42.4-84-55.5-32.5-13.5-66.9-20.3-102.4-20.3-49.3 0-97.4 13.5-139.2 39-10 6.1-19.5 12.8-28.5 20.1-9-7.3-18.5-14-28.5-20.1-41.8-25.5-89.9-39-139.2-39-35.5 0-69.9 6.8-102.4 20.3-31.4 13-59.7 31.7-84 55.5-24.4 23.9-43.5 51.7-56.9 82.8-13.9 32.3-21 66.6-21 101.9 0 33.3 6.8 68 20.3 103.3 11.3 29.5 27.5 60.1 48.2 91 32.8 48.9 77.7 99.9 133.4 151.6 92.7 86.3 184.4 147.5 188.1 150.1l23.8 15.7c9.5 6.3 21.8 6.3 31.3 0l23.8-15.7c3.7-2.6 95.3-63.8 188.1-150.1 55.7-51.7 100.6-102.7 133.4-151.6 20.7-30.9 37-61.5 48.2-91 13.5-35.3 20.3-70 20.3-103.3 0.1-35.3-7-69.6-20.9-101.9z" fill="currentColor"/></svg>
+          {{ likedNotices.has(currentNotice?.id) ? '已点赞' : '点赞' }} {{ currentNotice?.likes || 0 }}
         </el-button>
       </div>
       <el-divider />
@@ -85,7 +85,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getNoticeList, likeNotice, getComments, addComment } from '../api/notice'
+import { getNoticeList, likeNotice, getLikeStatus, getComments, addComment } from '../api/notice'
 import { useUserStore } from '../stores/user'
 import { ElMessage } from 'element-plus'
 import { ChatDotRound } from '@element-plus/icons-vue'
@@ -97,7 +97,7 @@ const currentNotice = ref(null)
 const comments = ref([])
 const commentText = ref('')
 const commentSubmitting = ref(false)
-const liked = ref(false)
+const likedNotices = ref(new Set())
 
 const getTypeName = (type) => {
   const map = {
@@ -127,8 +127,18 @@ const formatDate = (dateStr) => {
 const openDetail = async (notice) => {
   currentNotice.value = notice
   detailVisible.value = true
-  liked.value = false
   commentText.value = ''
+  // 查询当前用户是否已点赞
+  if (userStore.isLoggedIn()) {
+    try {
+      const res = await getLikeStatus(notice.id, userStore.userInfo.userId)
+      if (res.data) {
+        likedNotices.value.add(notice.id)
+      } else {
+        likedNotices.value.delete(notice.id)
+      }
+    } catch (e) {}
+  }
   try {
     const res = await getComments(notice.id)
     comments.value = res.data
@@ -141,10 +151,17 @@ const handleLike = async (notice) => {
     return
   }
   try {
-    await likeNotice(notice.id)
-    notice.likes = (notice.likes || 0) + 1
-    liked.value = true
-    ElMessage.success('点赞成功')
+    const res = await likeNotice(notice.id, userStore.userInfo.userId)
+    const isLiked = res.data
+    if (isLiked) {
+      likedNotices.value.add(notice.id)
+      notice.likes = (notice.likes || 0) + 1
+      ElMessage.success('点赞成功')
+    } else {
+      likedNotices.value.delete(notice.id)
+      notice.likes = Math.max((notice.likes || 0) - 1, 0)
+      ElMessage.info('已取消点赞')
+    }
   } catch (e) {}
 }
 
@@ -174,6 +191,17 @@ onMounted(async () => {
   try {
     const res = await getNoticeList()
     notices.value = res.data
+    // 查询当前用户已点赞的公告
+    if (userStore.isLoggedIn()) {
+      for (const notice of notices.value) {
+        try {
+          const likeRes = await getLikeStatus(notice.id, userStore.userInfo.userId)
+          if (likeRes.data) {
+            likedNotices.value.add(notice.id)
+          }
+        } catch (e) {}
+      }
+    }
   } catch (e) {}
 })
 </script>
@@ -282,12 +310,20 @@ onMounted(async () => {
 
 .icon-heart {
   flex-shrink: 0;
+  color: #c0c4cc;
+  transition: all 0.3s;
+}
+
+.icon-heart.is-liked {
   color: #f56c6c;
-  transition: transform 0.2s;
 }
 
 .icon-heart:hover {
   transform: scale(1.2);
+}
+
+.action-item.is-liked {
+  color: #f56c6c;
 }
 
 .detail-header {

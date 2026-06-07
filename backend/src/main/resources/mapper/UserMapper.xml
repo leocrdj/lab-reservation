@@ -4,14 +4,29 @@
 <mapper namespace="com.lab.reservation.mapper.UserMapper">
 
     <select id="findByUsername" resultType="User">
-        SELECT id, username, password, real_name, role, create_time
+        SELECT id, username, password, real_name, avatar, role, create_time
         FROM user
         WHERE username = #{username}
+    </select>
+
+    <select id="findById" resultType="User">
+        SELECT id, username, password, real_name, avatar, role, create_time
+        FROM user
+        WHERE id = #{id}
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO user (username, password, real_name, role)
         VALUES (#{username}, #{password}, #{realName}, #{role})
     </insert>
+
+    <update id="updateUserInfo">
+        UPDATE user
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
 
 </mapper>
