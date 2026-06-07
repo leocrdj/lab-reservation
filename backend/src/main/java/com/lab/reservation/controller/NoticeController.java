@@ -27,7 +27,8 @@ public class NoticeController {
     }
 
     @PostMapping("/add")
-    public Result<Void> add(@RequestBody Notice notice) {
+    public Result<Void> add(@RequestBody Notice notice, @RequestAttribute("userId") Long userId) {
+        notice.setUserId(userId);
         noticeService.addNotice(notice);
         return Result.success();
     }

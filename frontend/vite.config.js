@@ -16,6 +16,9 @@ export default defineConfig({
   ],
   server: {
     port: 5173,
+    headers: {
+      'Content-Security-Policy': "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http://localhost:8088"
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:8088',

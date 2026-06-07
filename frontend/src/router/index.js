@@ -11,7 +11,8 @@ const routes = [
       { path: 'labs', name: 'LabList', component: () => import('../views/LabList.vue') },
       { path: 'lab/:id', name: 'LabDetail', component: () => import('../views/LabDetail.vue') },
       { path: 'profile', name: 'Profile', component: () => import('../views/Profile.vue'), meta: { requiresAuth: true } },
-      { path: 'admin', name: 'Admin', component: () => import('../views/Admin.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
+      { path: 'admin', redirect: '/admin/lab' },
+      { path: 'admin/:tab', name: 'Admin', component: () => import('../views/Admin.vue'), meta: { requiresAuth: true, requiresAdmin: true } },
     ]
   },
   { path: '/login', name: 'Login', component: () => import('../views/Login.vue') },

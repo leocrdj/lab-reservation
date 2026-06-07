@@ -1,8 +1,15 @@
 <template>
   <div class="profile-page">
-    <div class="page-header">
-      <h2>个人中心</h2>
-      <p>查看和管理您的预约记录</p>
+    <div class="page-banner">
+      <div class="banner-content">
+        <h2>个人中心</h2>
+        <p>查看和管理您的预约记录</p>
+      </div>
+      <div class="banner-decoration">
+        <div class="deco-circle deco-1"></div>
+        <div class="deco-circle deco-2"></div>
+        <div class="deco-circle deco-3"></div>
+      </div>
     </div>
 
     <el-card class="user-info-card">
@@ -194,20 +201,48 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.page-header {
+.page-banner {
+  background: linear-gradient(180deg, #0a192f 0%, #112240 50%, #0d2137 100%);
+  border-radius: 16px;
+  padding: 40px 48px;
   margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  box-shadow: inset 0 0 60px rgba(0, 150, 255, 0.1), 0 0 20px rgba(0, 150, 255, 0.05);
 }
 
-.page-header h2 {
-  font-size: 24px;
-  color: #303133;
-  margin-bottom: 8px;
+.page-banner h2 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
 }
 
-.page-header p {
-  color: #909399;
-  font-size: 14px;
+.page-banner p {
+  font-size: 16px;
+  opacity: 0.85;
+  margin: 0;
 }
+
+.banner-decoration {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 300px;
+  pointer-events: none;
+}
+
+.deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.deco-1 { width: 200px; height: 200px; top: -60px; right: -40px; }
+.deco-2 { width: 120px; height: 120px; bottom: -30px; right: 80px; }
+.deco-3 { width: 80px; height: 80px; top: 30px; right: 160px; background: rgba(255, 255, 255, 0.05); }
 
 .user-info-card {
   margin-bottom: 20px;

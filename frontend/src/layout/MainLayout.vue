@@ -10,28 +10,42 @@
         :default-active="activeMenu"
         mode="vertical"
         class="sidebar-menu"
-        router
+        @select="handleMenuSelect"
       >
         <el-menu-item index="/">
-          <template #icon><span>🏠</span></template>
-          首页
+          <el-icon><HomeFilled /></el-icon>
+          <span>首页</span>
         </el-menu-item>
         <el-menu-item index="/notices">
-          <template #icon><span>📢</span></template>
-          系统公告
+          <el-icon><Bell /></el-icon>
+          <span>系统公告</span>
         </el-menu-item>
         <el-menu-item index="/labs">
-          <template #icon><span>📋</span></template>
-          实验室列表
+          <el-icon><List /></el-icon>
+          <span>实验室列表</span>
         </el-menu-item>
         <el-menu-item v-if="userStore.isLoggedIn()" index="/profile">
-          <template #icon><span>👤</span></template>
-          个人中心
+          <el-icon><User /></el-icon>
+          <span>个人中心</span>
         </el-menu-item>
-        <el-menu-item v-if="userStore.isAdmin()" index="/admin">
-          <template #icon><span>⚙️</span></template>
-          管理后台
-        </el-menu-item>
+        <el-sub-menu v-if="userStore.isAdmin()" index="admin-submenu">
+          <template #title>
+            <el-icon><Setting /></el-icon>
+            <span>管理后台</span>
+          </template>
+          <el-menu-item index="/admin/lab">
+            <el-icon><Monitor /></el-icon>
+            <span>实验室管理</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/reservation">
+            <el-icon><DocumentChecked /></el-icon>
+            <span>预约审核</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/notice">
+            <el-icon><Notification /></el-icon>
+            <span>公告管理</span>
+          </el-menu-item>
+        </el-sub-menu>
       </el-menu>
       <!-- 用户信息区域 -->
       <div class="user-section">
@@ -69,6 +83,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
+import { HomeFilled, Bell, List, User, Setting, Monitor, DocumentChecked, Notification } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -79,6 +94,12 @@ const activeMenu = computed(() => route.path)
 const handleLogout = () => {
   userStore.logout()
   router.push('/login')
+}
+
+const handleMenuSelect = (index) => {
+  if (index.startsWith('/')) {
+    router.push(index)
+  }
 }
 </script>
 
@@ -153,6 +174,31 @@ const handleLogout = () => {
   border-radius: 8px;
 }
 
+.sidebar-menu :deep(.el-menu-item .el-icon),
+.sidebar-menu :deep(.el-sub-menu__title .el-icon),
+.sidebar-menu :deep(.el-sub-menu .el-menu-item .el-icon) {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 18px !important;
+  width: 1em !important;
+  height: 1em !important;
+}
+
+.sidebar-menu :deep(.el-menu-item .el-icon svg),
+.sidebar-menu :deep(.el-sub-menu__title .el-icon svg),
+.sidebar-menu :deep(.el-sub-menu .el-menu-item .el-icon svg) {
+  fill: currentColor !important;
+  color: currentColor !important;
+  width: 1em !important;
+  height: 1em !important;
+}
+
+.sidebar-menu :deep(.el-menu-item:hover .el-icon),
+.sidebar-menu :deep(.el-menu-item.is-active .el-icon),
+.sidebar-menu :deep(.el-sub-menu__title:hover .el-icon),
+.sidebar-menu :deep(.el-sub-menu .el-menu-item.is-active .el-icon) {
+  color: #fff !important;
+}
+
 .sidebar-menu :deep(.el-menu-item:hover) {
   background: rgba(255, 255, 255, 0.1);
 }
@@ -160,6 +206,38 @@ const handleLogout = () => {
 .sidebar-menu :deep(.el-menu-item.is-active) {
   background: rgba(255, 255, 255, 0.2);
   color: #fff;
+}
+
+.sidebar-menu :deep(.el-sub-menu__title) {
+  color: rgba(255, 255, 255, 0.9);
+  margin: 4px 8px;
+  border-radius: 8px;
+}
+
+
+
+.sidebar-menu :deep(.el-sub-menu__title:hover) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-menu :deep(.el-sub-menu .el-menu-item) {
+  color: rgba(255, 255, 255, 0.75);
+  padding-left: 52px !important;
+}
+
+
+
+.sidebar-menu :deep(.el-sub-menu .el-menu-item:hover) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-menu :deep(.el-sub-menu .el-menu-item.is-active) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.sidebar-menu :deep(.el-sub-menu .el-menu) {
+  background: transparent;
 }
 
 .user-section {

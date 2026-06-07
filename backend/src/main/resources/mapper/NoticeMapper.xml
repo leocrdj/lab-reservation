@@ -4,14 +4,16 @@
 <mapper namespace="com.lab.reservation.mapper.NoticeMapper">
 
     <select id="findAll" resultType="Notice">
-        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time
+        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time,
+               (SELECT COUNT(*) FROM notice_comment c WHERE c.notice_id = n.id) AS comment_count
         FROM notice n
         LEFT JOIN user u ON n.user_id = u.id
         ORDER BY n.create_time DESC
     </select>
 
     <select id="findById" resultType="Notice">
-        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time
+        SELECT n.id, n.title, n.content, n.type, n.user_id, u.username, n.likes, n.create_time,
+               (SELECT COUNT(*) FROM notice_comment c WHERE c.notice_id = n.id) AS comment_count
         FROM notice n
         LEFT JOIN user u ON n.user_id = u.id
         WHERE n.id = #{id}
