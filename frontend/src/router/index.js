@@ -7,6 +7,7 @@ const routes = [
     component: () => import('../layout/MainLayout.vue'),
     children: [
       { path: '', name: 'Home', component: () => import('../views/Home.vue') },
+      { path: 'notices', name: 'Notices', component: () => import('../views/Notices.vue') },
       { path: 'labs', name: 'LabList', component: () => import('../views/LabList.vue') },
       { path: 'lab/:id', name: 'LabDetail', component: () => import('../views/LabDetail.vue') },
       { path: 'profile', name: 'Profile', component: () => import('../views/Profile.vue'), meta: { requiresAuth: true } },

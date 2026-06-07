@@ -16,6 +16,10 @@
           <template #icon><span>🏠</span></template>
           首页
         </el-menu-item>
+        <el-menu-item index="/notices">
+          <template #icon><span>📢</span></template>
+          系统公告
+        </el-menu-item>
         <el-menu-item index="/labs">
           <template #icon><span>📋</span></template>
           实验室列表

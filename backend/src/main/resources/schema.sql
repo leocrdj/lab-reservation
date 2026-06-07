@@ -57,3 +57,22 @@ INSERT INTO `lab` (`name`, `location`, `capacity`, `equipment`, `description`, `
 ('计算机实验室C', '信息楼501', 60, '台式电脑60台、投影仪', '程序设计与软件实验专用机房', 1),
 ('电子实验室D', '理工楼402', 35, '焊台、示波器、逻辑分析仪', '电子电路与嵌入式开发实验', 1),
 ('生物实验室E', '生科楼103', 25, '显微镜、培养箱、离心机', '生物科学与生物技术实验', 1);
+
+-- 公告表
+CREATE TABLE IF NOT EXISTS `notice` (
+    `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '公告ID',
+    `title` VARCHAR(200) NOT NULL COMMENT '公告标题',
+    `content` TEXT NOT NULL COMMENT '公告内容',
+    `type` VARCHAR(20) NOT NULL DEFAULT 'notice' COMMENT '类型：important-重要，notice-通知，info-信息，warning-提醒',
+    `user_id` BIGINT NOT NULL COMMENT '发布者ID',
+    `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告表';
+
+-- 插入示例公告数据
+INSERT INTO `notice` (`title`, `content`, `type`, `user_id`) VALUES
+('实验室预约系统正式上线', '实验室预约管理系统已正式上线运行，请各位同学和老师注册账号后使用。如有问题请联系管理员。', 'important', 1),
+('关于实验室使用规范的通知', '请各位同学在使用实验室时遵守以下规范：1. 按预约时间使用，不得超时；2. 使用完毕后请清理实验台面；3. 如发现设备故障请及时报修；4. 严禁携带食物进入实验室。', 'notice', 1),
+('暑期实验室开放时间调整', '暑期期间（7月1日至8月31日），实验室开放时间调整为：周一至周五 8:00-17:00，周末不开放。请同学们合理安排实验时间。', 'info', 1),
+('系统维护通知', '系统将于每周日凌晨2:00-4:00进行例行维护，维护期间将暂停预约服务，请提前做好安排。', 'warning', 1);

@@ -59,6 +59,34 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
+
+      <!-- 公告管理 -->
+      <el-tab-pane label="公告管理" name="notice">
+        <div class="tab-header">
+          <el-button type="primary" @click="showNoticeDialog">发布公告</el-button>
+        </div>
+        <el-table :data="notices" stripe style="width: 100%;">
+          <el-table-column prop="id" label="ID" width="60" />
+          <el-table-column prop="title" label="标题" width="200" />
+          <el-table-column label="类型" width="80">
+            <template #default="{ row }">
+              <el-tag :type="noticeTagType(row.type)" size="small">{{ noticeTypeName(row.type) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="content" label="内容" show-overflow-tooltip />
+          <el-table-column prop="username" label="发布者" width="100" />
+          <el-table-column label="发布时间" width="110">
+            <template #default="{ row }">
+              {{ row.createTime ? row.createTime.replace('T', ' ').substring(0, 10) : '' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="80">
+            <template #default="{ row }">
+              <el-button type="danger" size="small" text @click="handleDeleteNotice(row.id)">删除</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-tab-pane>
     </el-tabs>
 
     <!-- 实验室编辑对话框 -->
@@ -97,6 +125,30 @@
         <el-button type="danger" @click="confirmReject">确定拒绝</el-button>
       </template>
     </el-dialog>
+
+    <!-- 公告发布对话框 -->
+    <el-dialog v-model="noticeDialogVisible" title="发布公告" width="550px">
+      <el-form ref="noticeFormRef" :model="noticeForm" :rules="noticeRules" label-width="80px">
+        <el-form-item label="标题" prop="title">
+          <el-input v-model="noticeForm.title" placeholder="请输入公告标题" />
+        </el-form-item>
+        <el-form-item label="类型" prop="type">
+          <el-select v-model="noticeForm.type" placeholder="请选择公告类型" style="width: 100%;">
+            <el-option label="重要" value="important" />
+            <el-option label="通知" value="notice" />
+            <el-option label="信息" value="info" />
+            <el-option label="提醒" value="warning" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="内容" prop="content">
+          <el-input v-model="noticeForm.content" type="textarea" :rows="5" placeholder="请输入公告内容" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="noticeDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="noticeSubmitting" @click="handleSaveNotice">发布</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -104,11 +156,15 @@
 import { ref, reactive, onMounted } from 'vue'
 import { getLabList, addLab, updateLab, deleteLab } from '../api/lab'
 import { getAllReservations, auditReservation } from '../api/reservation'
+import { getNoticeList, addNotice, deleteNotice } from '../api/notice'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useUserStore } from '../stores/user'
 
 const activeTab = ref('lab')
 const labs = ref([])
 const reservations = ref([])
+const notices = ref([])
+const userStore = useUserStore()
 
 const labDialogVisible = ref(false)
 const editingLab = ref(null)
@@ -132,6 +188,20 @@ const labRules = {
 const rejectDialogVisible = ref(false)
 const rejectReason = ref('')
 const rejectingId = ref(null)
+
+const noticeDialogVisible = ref(false)
+const noticeSubmitting = ref(false)
+const noticeFormRef = ref()
+const noticeForm = reactive({
+  title: '',
+  type: 'notice',
+  content: '',
+})
+const noticeRules = {
+  title: [{ required: true, message: '请输入公告标题', trigger: 'blur' }],
+  type: [{ required: true, message: '请选择公告类型', trigger: 'change' }],
+  content: [{ required: true, message: '请输入公告内容', trigger: 'blur' }],
+}
 
 const statusText = (status) => {
   const map = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已取消' }
@@ -249,9 +319,66 @@ const confirmReject = async () => {
   } catch (e) { /* 静默 */ }
 }
 
+const noticeTypeName = (type) => {
+  const map = { important: '重要', notice: '通知', info: '信息', warning: '提醒' }
+  return map[type] || '通知'
+}
+
+const noticeTagType = (type) => {
+  const map = { important: 'danger', notice: 'primary', info: 'success', warning: 'warning' }
+  return map[type] || 'info'
+}
+
+const loadNotices = async () => {
+  try {
+    const res = await getNoticeList()
+    notices.value = res.data
+  } catch (e) { /* 静默 */ }
+}
+
+const showNoticeDialog = () => {
+  noticeForm.title = ''
+  noticeForm.type = 'notice'
+  noticeForm.content = ''
+  noticeDialogVisible.value = true
+}
+
+const handleSaveNotice = async () => {
+  await noticeFormRef.value.validate()
+  noticeSubmitting.value = true
+  try {
+    await addNotice({
+      title: noticeForm.title,
+      type: noticeForm.type,
+      content: noticeForm.content,
+      userId: userStore.userInfo.id,
+    })
+    ElMessage.success('发布成功')
+    noticeDialogVisible.value = false
+    loadNotices()
+  } catch (e) { /* 静默 */ }
+  finally {
+    noticeSubmitting.value = false
+  }
+}
+
+const handleDeleteNotice = async (id) => {
+  try {
+    await ElMessageBox.confirm('确定要删除此公告吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    await deleteNotice(id)
+    ElMessage.success('删除成功')
+    loadNotices()
+  } catch (e) { /* 静默 */ }
+}
+
 onMounted(() => {
   loadLabs()
   loadReservations()
+  loadNotices()
 })
 </script>
 
