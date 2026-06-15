@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://14f1f9f9.r20.cpolar.top/api/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://14f1f9f9.r20.cpolar.top/uploads/:path*"
+    }
+  ]
+}

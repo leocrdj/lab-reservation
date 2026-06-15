@@ -112,7 +112,7 @@ const avatarUrl = computed(() => {
   if (!avatar) return ''
   // 如果已经是完整URL则直接返回，否则拼接后端地址
   if (avatar.startsWith('http')) return avatar
-  return 'http://localhost:8088' + avatar
+  return avatar
 })
 
 const showEditDialog = () => {
