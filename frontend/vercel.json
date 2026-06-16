@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://14f1f9f9.r20.cpolar.top/api/:path*"
+      "destination": "http://5c8e54d1.r20.cpolar.top/api/:path*"
     },
     {
       "source": "/uploads/:path*",
-      "destination": "https://14f1f9f9.r20.cpolar.top/uploads/:path*"
+      "destination": "http://5c8e54d1.r20.cpolar.top/uploads/:path*"
     }
   ]
 }
